@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VoteApp</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+    body { background: linear-gradient(135deg, #1d2671, #c33764); min-height: 100vh; display: flex; align-items: center; justify-content: center; color: #fff; }
+
+    .container { width: 380px; background: rgba(255,255,255,0.12); backdrop-filter: blur(12px); border-radius: 16px; padding: 30px; box-shadow: 0 20px 40px rgba(0,0,0,0.3); animation: fadeIn 1s ease; }
+
+    h2 { text-align: center; margin-bottom: 20px; font-weight: 600; }
+
+    input, button {
+      width: 100%;
+      padding: 12px;
+      margin: 8px 0;
+      border-radius: 8px;
+      border: none;
+      outline: none;
+      font-size: 14px;
+    }
+
+    input { background: rgba(255,255,255,0.85); }
+
+    button {
+      background: #ff9800;
+      color: #000;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.3s ease, background 0.3s ease;
+    }
+
+    button:hover { background: #ffc107; transform: scale(1.05); }
+
+    .switch { text-align: center; margin-top: 15px; font-size: 13px; cursor: pointer; }
+
+    .hidden { display: none; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Dashboard */
+    .dashboard h2 { margin-bottom: 10px; }
+    .card { background: rgba(255,255,255,0.2); padding: 15px; border-radius: 12px; margin-top: 15px; animation: slideUp 0.8s ease; }
+
+    @keyframes slideUp {
+      from { transform: translateY(20px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- LOGIN -->
+  <div class="container" id="loginBox">
+    <h2>VoteApp Login</h2>
+    <input type="email" id="loginEmail" placeholder="Email" />
+    <input type="password" id="loginPassword" placeholder="Password" />
+    <button onclick="login()">Login</button>
+    <div class="switch" onclick="showSignup()">Don't have an account? Sign up</div>
+  </div>
+
+  <!-- SIGNUP -->
+  <div class="container hidden" id="signupBox">
+    <h2>Create Account</h2>
+    <input type="text" id="name" placeholder="Full Name" />
+    <input type="number" id="age" placeholder="Age" />
+    <input type="email" id="email" placeholder="Email" />
+    <input type="number" id="mobile" placeholder="Mobile" />
+    <input type="text" id="adress" placeholder="Address" />
+    <input type="text" id="adharNumber" placeholder="Aadhar Number" />
+    <input type="password" id="password" placeholder="Password" />
+    <button onclick="signup()">Sign Up</button>
+    <div class="switch" onclick="showLogin()">Already have an account? Login</div>
+  </div>
+
+  <!-- DASHBOARD -->
+  <div class="container hidden dashboard" id="dashboard" style="width:900px; max-width:95%;">
+    <h2 style="font-size:32px; text-align:center;">🗳️ VoteApp Dashboard</h2>
+    <p id="userRole" style="text-align:center; margin-bottom:20px; font-size:16px;"></p>
+
+    <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap:20px;">
+      <div class="card">
+        <h3>👤 Profile</h3>
+        <p><strong>Status:</strong> Active</p>
+        <p><strong>Vote:</strong> Not Cast</p>
+      </div>
+
+      <div class="card">
+        <h3>🧑‍🤝‍🧑 Candidates</h3>
+        <p>View all election candidates</p>
+        <button>View Candidates</button>
+      </div>
+
+      <div class="card">
+        <h3>🗳️ Cast Vote</h3>
+        <p>Vote securely (one-time only)</p>
+        <button>Vote Now</button>
+      </div>
+
+      <div class="card">
+        <h3>📊 Live Results</h3>
+        <p>See current vote counts</p>
+        <button>View Results</button>
+      </div>
+
+      <div class="card admin-only hidden" id="adminPanel">
+        <h3>🛠️ Admin Panel</h3>
+        <p>Add / Remove Candidates</p>
+        <button>Manage Candidates</button>
+      </div>
+    </div>
+
+    <button style="margin-top:30px;" onclick="logout()">Logout</button>
+  </div>
+
+<script>
+const API = 'http://localhost:3000/api/users';
+
+function showSignup(){ loginBox.classList.add('hidden'); signupBox.classList.remove('hidden'); }
+function showLogin(){ signupBox.classList.add('hidden'); loginBox.classList.remove('hidden'); }
+
+async function signup(){
+  const data = {
+    name: name.value,
+    age: age.value,
+    email: email.value,
+    mobile: mobile.value,
+    adress: adress.value,
+    adharNumber: adharNumber.value,
+    password: password.value
+  };
+
+  const res = await fetch(`${API}/signup`,{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body: JSON.stringify(data)
+  });
+
+  const result = await res.json();
+  alert(result.message || result.error);
+  if(res.ok) showLogin();
+}
+
+async function login(){
+  const res = await fetch(`${API}/login`,{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({ email: loginEmail.value, password: loginPassword.value })
+  });
+
+  const result = await res.json();
+  if(res.ok){
+    localStorage.setItem('token', result.token);
+    localStorage.setItem('role', result.user.role || 'voter');
+    loginBox.classList.add('hidden');
+    dashboard.classList.remove('hidden');
+    userRole.innerText = `Role: ${result.user.role || 'voter'}`;
+  } else alert(result.message);
+}
+
+function logout(){ localStorage.clear(); location.reload(); }
+</script>
+</body>
+</html>
