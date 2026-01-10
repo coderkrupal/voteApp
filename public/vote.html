@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vote</title>
+    <style>
+        body {
+            background: linear-gradient(135deg, #141e30, #243b55);
+            font-family: 'Segoe UI', sans-serif;
+            color: #fff;
+        }
+
+        .vote-container {
+            max-width: 900px;
+            margin: 80px auto;
+            text-align: center;
+            animation: fadeIn 1s ease;
+        }
+
+        .vote-title {
+            font-size: 36px;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            opacity: 0.85;
+            margin-bottom: 40px;
+        }
+
+        .party-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 30px;
+        }
+
+        .party-card {
+            background: rgba(255, 255, 255, 0.12);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            cursor: pointer;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .party-card:hover {
+            transform: translateY(-12px) scale(1.04);
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.6);
+        }
+
+        .party-card .emoji {
+            font-size: 50px;
+        }
+
+        .party-card h3 {
+            margin-top: 15px;
+            font-size: 26px;
+        }
+
+        .party-card p {
+            opacity: 0.8;
+            margin-bottom: 20px;
+        }
+
+        .party-card button {
+            padding: 12px 30px;
+            border-radius: 25px;
+            border: none;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            background: #fff;
+            transition: transform 0.2s;
+        }
+
+        .party-card button:hover {
+            transform: scale(1.1);
+        }
+
+        /* Party Colors */
+        .bjp button {
+            background: #ff9800;
+            color: #000;
+        }
+
+        .aap button {
+            background: #4caf50;
+            color: #fff;
+        }
+
+        .congress button {
+            background: #2196f3;
+            color: #fff;
+        }
+
+        /* Animation */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(40px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="vote-container">
+        <h2 class="vote-title">🗳️ Cast Your Vote</h2>
+        <p class="subtitle">You can vote only once. Choose wisely.</p>
+
+        <div class="party-grid">
+            <div class="party-card bjp" onclick="vote('BJP')">
+                <span class="emoji">🟠</span>
+                <h3>BJP</h3>
+                <p>Bharatiya Janata Party</p>
+                <button>Vote</button>
+            </div>
+
+            <div class="party-card aap" onclick="vote('AAP')">
+                <span class="emoji">🟢</span>
+                <h3>AAP</h3>
+                <p>Aam Aadmi Party</p>
+                <button>Vote</button>
+            </div>
+
+            <div class="party-card congress" onclick="vote('Congress')">
+                <span class="emoji">🔵</span>
+                <h3>Congress</h3>
+                <p>Indian National Congress</p>
+                <button>Vote</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function vote(party) {
+            const userId = localStorage.getItem('userId');
+
+            if (!userId) {
+                alert("❌ Please login first");
+                return;
+            }
+
+            fetch('/vote', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ userId, party })
+            })
+                .then(async res => {
+                    const data = await res.json();
+                    if (!res.ok) throw new Error(data.message);
+                    alert(data.message);
+                })
+                .catch(err => alert(err.message));
+        }
+    </script>
+
+</body>
+
+</html>

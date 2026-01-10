@@ -3,7 +3,12 @@ const Candidate = require('../models/candidate');
 const auth = require('../middleware/auth');
 const allowRoles = require('../middleware/role');
 
+
 const router = express.Router();
+
+
+
+const ADMIN_PASSWORD = "admin123"; // same password
 
 /* ================= CREATE CANDIDATE (ADMIN ONLY) ================= */
 router.post(

@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Election Results</title>
+    <link rel="stylesheet" href="results.css">
+</head>
+<style>
+    body {
+        background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+        font-family: 'Segoe UI', sans-serif;
+        color: white;
+    }
+
+    .result-container {
+        max-width: 900px;
+        margin: 60px auto;
+        text-align: center;
+    }
+
+    .subtitle {
+        opacity: 0.8;
+        margin-bottom: 30px;
+    }
+
+    .result-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 30px;
+    }
+
+    .result-card {
+        background: rgba(255, 255, 255, 0.12);
+        backdrop-filter: blur(10px);
+        border-radius: 18px;
+        padding: 30px;
+        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
+        animation: fadeUp 0.6s ease;
+    }
+
+    .result-card.leader {
+        border: 3px solid gold;
+        box-shadow: 0 0 40px rgba(255, 215, 0, 0.8);
+    }
+
+    .party {
+        font-size: 26px;
+    }
+
+    .votes {
+        font-size: 38px;
+        font-weight: bold;
+        margin-top: 15px;
+    }
+
+    .back-btn {
+        margin-top: 40px;
+        padding: 12px 30px;
+        border-radius: 25px;
+        border: none;
+        background: #00ffd5;
+        font-size: 16px;
+        cursor: pointer;
+    }
+
+    @keyframes fadeUp {
+        from {
+            opacity: 0;
+            transform: translateY(40px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+</style>
+
+<body>
+
+    <div class="result-container">
+        <h1>📊 Election Results</h1>
+        <p class="subtitle">Live vote count</p>
+
+        <div id="resultGrid" class="result-grid"></div>
+
+        <button class="back-btn" onclick="window.location.href='index.html'">
+            ⬅ Back to Dashboard
+        </button>
+    </div>
+
+    <script>
+        async function loadResults() {
+            const res = await fetch('/results');
+            const data = await res.json();
+
+            const grid = document.getElementById('resultGrid');
+            grid.innerHTML = '';
+
+            const maxVotes = Math.max(...data.map(d => d.votescount));
+
+            data.forEach(party => {
+                const card = document.createElement('div');
+                card.className = 'result-card';
+
+                if (party.votescount === maxVotes && maxVotes > 0) {
+                    card.classList.add('leader');
+                }
+
+                card.innerHTML = `
+      <div class="party">${party.party}</div>
+      <div class="votes">${party.votescount}</div>
+      <div>Votes</div>
+    `;
+
+                grid.appendChild(card);
+            });
+        }
+
+        loadResults();
+
+        // Optional auto refresh every 5 sec
+        setInterval(loadResults, 5000);
+
+    </script>
+</body>
+
+</html>
